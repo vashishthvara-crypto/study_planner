@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>Pro Study Planner & Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF6EE;
+    --paper-raised:#FFFFFF;
+    --ink:#22303F;
+    --ink-soft:#5B6B7A;
+    --ink-faint:#9AA6AF;
+    --accent:#F2B705;
+    --accent-deep:#C98F02;
+    --deadline:#E85D4E;
+    --done:#6F9C76;
+    --line:#E1D9C4;
+    --radius:10px;
+    
+    --prio-high: #dc2626;
+    --prio-medium: #d97706;
+    --prio-low: #2563eb;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 20px 20px;
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    padding:30px;
+  }
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:15px;
+    margin-bottom:30px;
+  }
+  h1{ font-family:'Fraunces', serif; font-size:32px; margin:0; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:30px; }
+  @media(max-width:900px){ .grid{ grid-template-columns:1fr; } }
+  
+  .card{
+    background:var(--paper-raised);
+    border:2px solid var(--ink);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow: 4px 4px 0px var(--ink);
+    margin-bottom:20px;
+  }
+  .card h2{ font-family:'Fraunces', serif; margin-top:0; border-bottom:1px solid var(--line); padding-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+  
+  /* Inputs & Buttons */
+  input, select, button {
+    font-family:inherit; padding:8px 12px; border:2px solid var(--ink); border-radius:6px; outline:none; font-size:14px;
+  }
+  button{ background:var(--paper); cursor:pointer; font-weight:600; transition:0.1s; }
+  button:hover{ background:var(--ink); color:var(--paper); }
+  .btn-accent{ background:var(--accent); }
+  .btn-accent:hover{ background:var(--accent-deep); color:var(--ink); }
+  
+  /* Features Custom Elements */
+  .cd-setup { display: flex; gap: 8px; margin-top: 10px; }
+  .streak-badge { display: flex; align-items: center; gap: 6px; font-weight: bold; background: #fffbeb; border: 2px solid #f59e0b; padding: 4px 10px; border-radius: 20px; color: #b45309; }
+  .restore-box { background: #fef2f2; border: 1px dashed var(--deadline); padding: 10px; border-radius: 6px; margin-top: 10px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+  
+  .task-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .task-item.completed .task-text { text-decoration: line-through; color: var(--ink-faint); }
+  
+  .badge-prio { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; color: #fff; text-transform: uppercase; }
+  .prio-H { background: var(--prio-high); }
+  .prio-M { background: var(--prio-medium); }
+  .prio-L { background: var(--prio-low); }
+  
+  .sub-group { margin-top: 15px; border: 1px solid var(--ink); border-radius: 6px; padding: 10px; background: #fafafa; }
+  .sub-group-title { font-weight: 700; font-size: 13px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+
+  /* Calendar Monthly style adjustment */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 10px; }
+  .cal-day { background: var(--paper); border: 1px solid var(--line); padding: 8px; text-align: center; cursor: pointer; font-size: 12px; border-radius: 4px; }
+  .cal-day.active { background: var(--accent); font-weight: 700; border-color: var(--ink); }
+  .cal-day.has-tasks { border-bottom: 3px solid var(--ink); }
+
+  /* Notification Trigger Overlay simulated */
+  #toast { position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff; padding: 12px 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: none; z-index: 999; font-weight: 500; }
+
+  /* Export Layout Overrides for Clean PDF generation */
+  @media print {
+    body { background: #fff !important; background-image: none !important; padding: 0 !important; color: #000 !important; }
+    .no-print { display: none !important; }
+    .card { box-shadow: none !important; border: 1px solid #000 !important; page-break-inside: avoid; }
+    .grid { grid-template-columns: 1fr !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="todayChip">Loading Date...</h1>
+    <div style="font-size:13px; color:var(--ink-soft); margin-top:4px;">CA Inter Pro Workspace</div>
+  </div>
+  <div style="display: flex; gap: 12px; align-items: center;">
+    <div class="streak-badge" id="streakDisplay">⚡ 0 Days</div>
+    <button class="btn-accent no-print" onclick="window.print()">🖨️ Export Page as PDF</button>
+  </div>
+</header>
+
+<div class="card">
+  <h2>🎯 Target Exam Countdown <span id="countdownDisplay" style="color:var(--deadline);">Set Exam Date Below</span></h2>
+  <div class="cd-setup no-print">
+    <input type="date" id="examDatePicker">
+    <button onclick="setExamDate()">Save Target Date</button>
+  </div>
+</div>
+
+<div class="restore-box" id="restoreBar" style="display:none;">
+  <span>⚠️ <b>Streak Freeze Risk!</b> Aaj aapka koi task complete nahi hua hai. Aaj raat 12:00 baje se pehle 1 task complete karke streak maintain rakhein!</span>
+  <button onclick="quickRestoreStreak()" style="padding:4px 8px; font-size:11px;" class="btn-accent">Freeze/Restore</button>
+</div>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>📝 Task Organizer</h2>
+      
+      <div style="display:flex; flex-direction:column; gap:10px;" class="no-print">
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="taskText" placeholder="Task details ya topics likhein..." style="flex:1;">
+          <select id="taskPriority">
+            <option value="H">🔴 High</option>
+            <option value="M">🟡 Medium</option>
+            <option value="L">🔵 Low</option>
+          </select>
+        </div>
+        
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="taskSubject" style="flex:1; min-width:140px;"></select>
+          <input type="time" id="taskTime" title="Reminder Time">
+          <button class="btn-accent" onclick="addTask()">Add Task</button>
+        </div>
+      </div>
+      
+      <div id="groupedTasksContainer" style="margin-top:20px;"></div>
+    </div>
+    
+    <div class="card no-print">
+      <h2>📚 Subjects Reference</h2>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="newSubName" placeholder="New Subject Name (e.g., Taxation, GST)">
+        <button onclick="addSubject()">Add Sub</button>
+      </div>
+      <div id="subjectsList" style="margin-top:12px; display:flex; gap:6px; flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>📅 Dynamic Academic Calendar</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center;" class="no-print">
+        <button onclick="adjustMonth(-1)">◀ Prev</button>
+        <span id="monthYearTitle" style="font-weight:700;"></span>
+        <button onclick="adjustMonth(1)">Next ▶</button>
+      </div>
+      <div class="cal-grid" id="calendarGrid"></div>
+    </div>
+    
+    <div class="card">
+      <h2>🗒️ Focus Notes & Revision Agenda (<span id="selectedDateTitle"></span>)</h2>
+      <textarea id="dayNotes" style="width:100%; height:100px; border:2px solid var(--ink); border-radius:6px; padding:10px; font-family:inherit; resize:none;" placeholder="Write daily planning highlights, pending questions reference, etc..."></textarea>
+      <button style="margin-top:8px;" onclick="saveDayNotes()" class="no-print">💾 Save Agenda</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// LocalStorage keys protection framework
+let S = JSON.parse(localStorage.getItem('ca_pro_planner_state')) || {
+  subjects: [
+    { id: 'sub_1', name: 'Income Tax' },
+    { id: 'sub_2', name: 'GST' },
+    { id: 'sub_3', name: 'Advanced Accounting' }
+  ],
+  tasks: [],
+  notes: {},
+  examDate: '',
+  streak: 0,
+  lastCompletedDate: ''
+};
+
+let selectedDate = new Date();
+let currentMonthAnchor = new Date();
+
+function saveState() {
+  localStorage.setItem('ca_pro_planner_state', JSON.stringify(S));
+}
+
+function init() {
+  setupNativeNotifications();
+  checkStreakValidity();
+  renderDateChips();
+  renderSubjects();
+  renderCalendar();
+  renderGroupedTasks();
+  updateCountdown();
+  setInterval(checkReminders, 30000); // Har 30 seconds me reminders trigger system run hoga
+}
+
+// FEATURE 1: Persisted Countdown System
+function setExamDate() {
+  const input = document.getElementById('examDatePicker').value;
+  if(!input) return alert("Kripya valid date select karein!");
+  S.examDate = input;
+  saveState();
+  updateCountdown();
+  showToast("🎯 Target Exam Date updated successfully!");
+}
+
+function updateCountdown() {
+  if(!S.examDate) return;
+  document.getElementById('examDatePicker').value = S.examDate;
+  
+  const target = new Date(S.examDate).setHours(0,0,0,0);
+  const now = new Date().setHours(0,0,0,0);
+  const diffTime = target - now;
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  
+  const display = document.getElementById('countdownDisplay');
+  if(diffDays > 0) {
+    display.textContent = `(${diffDays} Days Remaining)`;
+  } else if(diffDays === 0) {
+    display.textContent = `(Exam is Today! All the best! 🎉)`;
+  } else {
+    display.textContent = `(Ended ${Math.abs(diffDays)} days ago)`;
+  }
+}
+
+// FEATURE 2: Snapchat Streaks with Restore Mechanics
+function checkStreakValidity() {
+  const todayStr = formatDateStr(new Date());
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = formatDateStr(yesterday);
+  
+  // Agar streak zero nahi h aur unhone kal bhi completed nahi kiya aur aaj bhi nahi, toh break hone ki warning dikhegi
+  if (S.streak > 0 && S.lastCompletedDate !== todayStr && S.lastCompletedDate !== yesterdayStr) {
+    // Streak broken conditions check
+    S.streak = 0;
+    saveState();
+  }
+  
+  // Restore mechanics conditional checking
+  const todayTasks = S.tasks.filter(t => t.date === todayStr);
+  const completedToday = todayTasks.some(t => t.done);
+  
+  const restoreBar = document.getElementById('restoreBar');
+  if(S.streak > 0 && !completedToday) {
+    restoreBar.style.display = 'flex';
+  } else {
+    restoreBar.style.display = 'none';
+  }
+  
+  document.getElementById('streakDisplay').textContent = `⚡ ${S.streak} Days Streak`;
+}
+
+function incrementStreakTrack() {
+  const todayStr = formatDateStr(new Date());
+  if(S.lastCompletedDate !== todayStr) {
+    S.streak++;
+    S.lastCompletedDate = todayStr;
+    saveState();
+    checkStreakValidity();
+    showToast("🔥 Streak Ongoing! Keep crushing your targets!");
+  }
+}
+
+function quickRestoreStreak() {
+  // 12 baje se pehle quick feature backup options
+  S.streak = S.streak === 0 ? 1 : S.streak;
+  S.lastCompletedDate = formatDateStr(new Date());
+  saveState();
+  checkStreakValidity();
+  showToast("🛡️ Streak secured/restored safely till midnight!");
+}
+
+// FEATURE 3: Task Rules, Priorities & Notification Architecture
+function addTask() {
+  const text = document.getElementById('taskText').value.trim();
+  const priority = document.getElementById('taskPriority').value;
+  const subjectId = document.getElementById('taskSubject').value;
+  const time = document.getElementById('taskTime').value;
+  
+  if(!text) return alert("Task description khali nahi ho sakta!");
+  
+  const newTask = {
+    id: 'task_' + Date.now(),
+    date: formatDateStr(selectedDate),
+    text: text,
+    priority: priority,
+    subjectId: subjectId,
+    time: time || null,
+    done: false,
+    reminded: false
+  };
+  
+  S.tasks.push(newTask);
+  saveState();
+  renderGroupedTasks();
+  renderCalendar();
+  document.getElementById('taskText').value = '';
+  document.getElementById('taskTime').value = '';
+  showToast("📝 Task assigned to selected subject category.");
+}
+
+function toggleTask(id) {
+  const task = S.tasks.find(t => t.id === id);
+  if(task) {
+    task.done = !task.done;
+    if(task.done) {
+      incrementStreakTrack();
+    }
+    saveState();
+    renderGroupedTasks();
+    checkStreakValidity();
+  }
+}
+
+function deleteTask(id) {
+  S.tasks = S.tasks.filter(t => t.id !== id);
+  saveState();
+  renderGroupedTasks();
+  renderCalendar();
+}
+
+function renderGroupedTasks() {
+  const container = document.getElementById('groupedTasksContainer');
+  container.innerHTML = '';
+  const activeDateStr = formatDateStr(selectedDate);
+  
+  const dayTasks = S.tasks.filter(t => t.date === activeDateStr);
+  
+  if(dayTasks.length === 0) {
+    container.innerHTML = `<div style="color:var(--ink-soft); font-size:13px; text-align:center; padding:20px;">Is din ke liye koi task updated nahi hai.</div>`;
+    return;
+  }
+  
+  // Grouping elements dynamically subject-wise
+  S.subjects.forEach(sub => {
+    const subTasks = dayTasks.filter(t => t.subjectId === sub.id);
+    if(subTasks.length === 0) return;
+    
+    const groupDiv = document.createElement('div');
+    groupDiv.className = 'sub-group';
+    groupDiv.innerHTML = `<div class="sub-group-title">📂 ${sub.name}</div>`;
+    
+    subTasks.forEach(t => {
+      const item = document.createElement('div');
+      item.className = `task-item ${t.done ? 'completed' : ''}`;
+      item.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px; flex:1;">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" style="cursor:pointer;">
+          <span class="badge-prio prio-${t.priority}">Cat ${t.priority}</span>
+          <span class="task-text" style="font-weight:500;">${t.text} ${t.time ? `🕒 <b>${t.time}</b>` : ''}</span>
+        </div>
+        <button onclick="deleteTask('${t.id}')" style="background:none; border:none; color:var(--deadline);" class="no-print">🗑️</button>
+      `;
+      groupDiv.appendChild(item);
+    });
+    
+    container.appendChild(groupDiv);
+  });
+  
+  // Dynamic Unassigned Category logic backup checks
+  const unassigned = dayTasks.filter(t => !S.subjects.some(s => s.id === t.subjectId));
+  if(unassigned.length > 0) {
+    const fallbackDiv = document.createElement('div');
+    fallbackDiv.className = 'sub-group';
+    fallbackDiv.innerHTML = `<div class="sub-group-title">📂 General Tasks</div>`;
+    unassigned.forEach(t => {
+      fallbackDiv.innerHTML += `
+        <div class="task-item ${t.done ? 'completed' : ''}">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')">
+            <span class="badge-prio prio-${t.priority}">${t.priority}</span>
+            <span class="task-text">${t.text}</span>
+          </div>
+          <button onclick="deleteTask('${t.id}')" style="background:none; border:none; color:var(--deadline);" class="no-print">🗑️</button>
+        </div>`;
+    });
+    container.appendChild(fallbackDiv);
+  }
+}
+
+// System Push / System Tray Reminder checks
+function setupNativeNotifications() {
+  if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+    Notification.requestPermission();
+  }
+}
+
+function checkReminders() {
+  const now = new Date();
+  const currentHrsMin = now.toTimeString().split(' ')[0].substring(0,5); 
+  const todayStr = formatDateStr(now);
+  
+  S.tasks.forEach(t => {
+    if(!t.done && t.date === todayStr && t.time === currentHrsMin && !t.reminded) {
+      t.reminded = true;
+      saveState();
+      
+      // Native system notification trigger
+      if (Notification.permission === "granted") {
+        new Notification("📖 Study Reminder!", {
+          body: `Priority ${t.priority}: ${t.text}`,
+          icon: "https://cdn-icons-png.flaticon.com/512/2232/2232688.png"
+        });
+      }
+      showToast(`🔔 Reminder Triggered: ${t.text}`);
+    }
+  });
+}
+
+// CALENDAR PARSING LOGIC & HELPERS
+function adjustMonth(offset) {
+  currentMonthAnchor.setMonth(currentMonthAnchor.getMonth() + offset);
+  renderCalendar();
+}
+
+function selectDay(dateObj) {
+  selectedDate = dateObj;
+  renderDateChips();
+  renderGroupedTasks();
+  loadDayNotes();
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  grid.innerHTML = '';
+  
+  const year = currentMonthAnchor.getFullYear();
+  const month = currentMonthAnchor.getMonth();
+  
+  document.getElementById('monthYearTitle').textContent = currentMonthAnchor.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  
+  const firstDayIndex = new Date(year, month, 1).getDay();
+  const totalDays = new Date(year, month + 1, 0).getDate();
+  
+  // Placeholders padding slots
+  for(let i=0; i<firstDayIndex; i++) {
+    const blank = document.createElement('div');
+    blank.style.opacity = 0;
+    grid.appendChild(blank);
+  }
+  
+  for(let day=1; day<=totalDays; day++) {
+    const iterateDate = new Date(year, month, day);
+    const dateStr = formatDateStr(iterateDate);
+    
+    const dayCell = document.createElement('div');
+    dayCell.className = 'cal-day';
+    dayCell.textContent = day;
+    
+    if(formatDateStr(selectedDate) === dateStr) dayCell.classList.add('active');
+    
+    // Bottom bar trigger indicators
+    const hasTasks = S.tasks.some(t => t.date === dateStr);
+    if(hasTasks) dayCell.classList.add('has-tasks');
+    
+    dayCell.onclick = () => selectDay(iterateDate);
+    grid.appendChild(dayCell);
+  }
+}
+
+function addSubject() {
+  const name = document.getElementById('newSubName').value.trim();
+  if(!name) return;
+  const newSub = { id: 'sub_' + Date.now(), name: name };
+  S.subjects.push(newSub);
+  saveState();
+  renderSubjects();
+  document.getElementById('newSubName').value = '';
+}
+
+function renderSubjects() {
+  const select = document.getElementById('taskSubject');
+  const divList = document.getElementById('subjectsList');
+  
+  select.innerHTML = S.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  divList.innerHTML = S.subjects.map(s => `<span style="background:var(--line); padding:4px 10px; border-radius:4px; font-size:12px; font-weight:600;">${s.name}</span>`).join('');
+}
+
+function saveDayNotes() {
+  const activeDateStr = formatDateStr(selectedDate);
+  S.notes[activeDateStr] = document.getElementById('dayNotes').value;
+  saveState();
+  showToast("💾 Focus Agenda stored for the active sheet.");
+}
+
+function loadDayNotes() {
+  const activeDateStr = formatDateStr(selectedDate);
+  document.getElementById('dayNotes').value = S.notes[activeDateStr] || '';
+}
+
+function renderDateChips() {
+  const formatOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+  document.getElementById('todayChip').textContent = new Date().toLocaleDateString('en-IN', formatOptions);
+  document.getElementById('selectedDateTitle').textContent = selectedDate.toLocaleDateString('en-IN', {day:'numeric', month:'short'});
+  loadDayNotes();
+}
+
+function formatDateStr(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 3500);
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
