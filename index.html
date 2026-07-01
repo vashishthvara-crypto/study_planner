@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<title>Pro Study Planner & Tracker</title>
+<title>Study Planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -30,429 +30,731 @@
     background-image:
       linear-gradient(var(--line) 1px, transparent 1px),
       linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 20px 20px;
-    font-family:'Inter', sans-serif;
+    background-size: 28px 28px;
     color:var(--ink);
-    padding:30px;
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .app{
+    max-width:1080px;
+    margin:0 auto;
+    padding:28px 20px 60px;
   }
   header{
     display:flex;
+    align-items:baseline;
     justify-content:space-between;
-    align-items:center;
-    border-bottom:2px solid var(--ink);
-    padding-bottom:15px;
-    margin-bottom:30px;
+    gap:16px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
   }
-  h1{ font-family:'Fraunces', serif; font-size:32px; margin:0; }
-  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:30px; }
-  @media(max-width:900px){ .grid{ grid-template-columns:1fr; } }
-  
-  .card{
+  header h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:32px;
+    margin:0;
+    letter-spacing:-0.5px;
+  }
+  header .tagline{
+    font-style:italic;
+    font-family:'Fraunces',serif;
+    color:var(--ink-soft);
+    font-size:15px;
+  }
+  .today-chip{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--ink-soft);
     background:var(--paper-raised);
-    border:2px solid var(--ink);
-    border-radius:var(--radius);
-    padding:20px;
-    box-shadow: 4px 4px 0px var(--ink);
-    margin-bottom:20px;
+    border:1px solid var(--line);
+    padding:6px 12px;
+    border-radius:20px;
   }
-  .card h2{ font-family:'Fraunces', serif; margin-top:0; border-bottom:1px solid var(--line); padding-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
-  
-  /* Inputs & Buttons */
-  input, select, button, textarea {
-    font-family:inherit; padding:8px 12px; border:2px solid var(--ink); border-radius:6px; outline:none; font-size:14px;
+
+  /* Tabs styled like notebook dividers */
+  .tabs{
+    display:flex;
+    gap:6px;
+    margin-bottom:0;
+    position:relative;
+    z-index:2;
   }
-  button{ background:var(--paper); cursor:pointer; font-weight:600; transition:0.1s; }
-  button:hover{ background:var(--ink); color:var(--paper); }
-  .btn-accent{ background:var(--accent); }
-  .btn-accent:hover{ background:var(--accent-deep); color:var(--ink); }
-  
-  /* Features Custom Elements */
-  .cd-setup { display: flex; gap: 8px; margin-top: 10px; }
-  .streak-badge { display: flex; align-items: center; gap: 6px; font-weight: bold; background: #fffbeb; border: 2px solid #f59e0b; padding: 4px 10px; border-radius: 20px; color: #b45309; }
-  .restore-box { background: #fef2f2; border: 1px dashed var(--deadline); padding: 10px; border-radius: 6px; margin-top: 10px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
-  
-  .task-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
-  .task-item.completed .task-text { text-decoration: line-through; color: var(--ink-faint); }
-  
-  .badge-prio { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; color: #fff; text-transform: uppercase; }
-  .prio-H { background: var(--prio-high); }
-  .prio-M { background: var(--prio-medium); }
-  .prio-L { background: var(--prio-low); }
-  
-  .sub-group { margin-top: 15px; border: 1px solid var(--ink); border-radius: 6px; padding: 10px; background: #fafafa; }
-  .sub-group-title { font-weight: 700; font-size: 13px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .tab{
+    font-family:'Fraunces',serif;
+    font-size:15px;
+    font-weight:600;
+    padding:10px 22px 12px;
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-bottom:none;
+    border-radius:10px 10px 0 0;
+    cursor:pointer;
+    color:var(--ink-soft);
+    transform:translateY(4px);
+    transition:transform .15s ease, color .15s ease;
+  }
+  .tab.active{
+    color:var(--ink);
+    transform:translateY(0);
+    box-shadow:0 -2px 6px rgba(0,0,0,0.04);
+  }
+  .tab:not(.active):hover{ color:var(--ink); }
 
-  /* 3-COLUMN IMAGE LAYOUT STYLE REFERENCE */
-  .planner-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
-  .p-tab { flex: 1; text-align: center; padding: 10px; font-weight: bold; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper); cursor: pointer; }
-  .p-tab.active { background: var(--accent); }
-  
-  .agenda-box { display: flex; flex-direction: column; gap: 10px; }
-  .agenda-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--line); padding: 6px 0; }
+  .panel{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:0 10px 10px 10px;
+    padding:24px;
+    box-shadow:0 2px 10px rgba(34,48,63,0.05);
+    position:relative;
+    z-index:1;
+  }
 
-  #toast { position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff; padding: 12px 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: none; z-index: 999; font-weight: 500; }
+  .layout{
+    display:grid;
+    grid-template-columns:1fr 220px;
+    gap:24px;
+  }
+  @media (max-width:800px){
+    .layout{ grid-template-columns:1fr; }
+  }
+
+  /* Subject legend sidebar */
+  .legend{
+    border-left:1px dashed var(--line);
+    padding-left:20px;
+  }
+  .legend h3{
+    font-family:'Fraunces',serif;
+    font-size:14px;
+    margin:0 0 12px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .subject-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:8px;
+    font-size:13.5px;
+  }
+  .dot{
+    width:10px;height:10px;border-radius:50%;flex-shrink:0;
+  }
+  .subject-row input.name-edit{
+    border:none;background:transparent;font-family:'Inter',sans-serif;font-size:13.5px;color:var(--ink);width:100%;
+  }
+  .subject-row .del-subject{
+    cursor:pointer;color:var(--ink-faint);font-size:12px;border:none;background:none;
+  }
+  .add-subject{
+    display:flex;gap:6px;margin-top:10px;
+  }
+  .add-subject input{
+    flex:1;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px;font-family:'Inter',sans-serif;
+  }
+  .add-subject button{
+    border:none;background:var(--accent);color:var(--ink);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;
+  }
+
+  /* Daily view */
+  .day-nav{
+    display:flex;align-items:center;gap:14px;margin-bottom:18px;
+  }
+  .day-nav button.arrow{
+    border:1px solid var(--line);background:var(--paper);border-radius:6px;width:30px;height:30px;cursor:pointer;font-size:14px;color:var(--ink-soft);
+  }
+  .day-title{
+    font-family:'Fraunces',serif;font-size:22px;font-weight:600;
+  }
+  .day-sub{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);
+  }
+
+  .task-list{ list-style:none;margin:0;padding:0; }
+  .task{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:10px 8px;border-bottom:1px solid var(--line);
+  }
+  .task:last-child{ border-bottom:none; }
+  .task .check{
+    width:18px;height:18px;border-radius:50%;border:2px solid var(--ink-faint);
+    cursor:pointer;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;
+  }
+  .task.done .check{ background:var(--done); border-color:var(--done); }
+  .task.done .check::after{ content:'✓'; color:white; font-size:11px; }
+  .task .tag{
+    width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0;
+  }
+  .task .text{ flex:1;font-size:14.5px; }
+  .task.done .text{ text-decoration:line-through; color:var(--ink-faint); }
+  .task .time{ font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);margin-top:2px; }
+  .task .del{
+    cursor:pointer;border:none;background:none;color:var(--ink-faint);font-size:14px;
+  }
+  .empty-note{
+    font-family:'Fraunces',serif;font-style:italic;color:var(--ink-faint);font-size:14px;padding:18px 4px;
+  }
+
+  .add-task-row{
+    display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;
+  }
+  .add-task-row input[type=text]{
+    flex:2;min-width:160px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13.5px;font-family:'Inter',sans-serif;
+  }
+  .add-task-row input[type=time]{
+    border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;font-family:'IBM Plex Mono',monospace;
+  }
+  .add-task-row select{
+    border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;font-family:'Inter',sans-serif;background:white;
+  }
+  .add-task-row button{
+    border:none;background:var(--ink);color:white;border-radius:6px;padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer;
+  }
+
+  /* Weekly view */
+  .week-grid{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:10px;
+  }
+  @media (max-width:800px){ .week-grid{ grid-template-columns:1fr; } }
+  .day-col{
+    border:1px solid var(--line);border-radius:8px;padding:10px;min-height:140px;background:var(--paper);
+    cursor:pointer;
+  }
+  .day-col.today{ border-color:var(--accent-deep); box-shadow:0 0 0 1px var(--accent-deep) inset; }
+  .day-col-head{
+    font-family:'Fraunces',serif;font-weight:600;font-size:13px;margin-bottom:6px;display:flex;justify-content:space-between;
+  }
+  .day-col-head .num{ font-family:'IBM Plex Mono',monospace;color:var(--ink-soft);font-weight:400; }
+  .mini-task{
+    display:flex;align-items:center;gap:6px;font-size:11.5px;margin-bottom:4px;
+  }
+  .mini-task .dot{ width:6px;height:6px; }
+  .mini-task.done{ text-decoration:line-through;color:var(--ink-faint); }
+  .mini-empty{ font-size:11px;color:var(--ink-faint);font-style:italic;font-family:'Fraunces',serif; }
+
+  /* Monthly view */
+  .month-head{
+    display:flex;align-items:center;gap:14px;margin-bottom:16px;
+  }
+  .month-title{ font-family:'Fraunces',serif;font-size:22px;font-weight:600; }
+  .month-grid{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:6px;
+  }
+  .weekday-label{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);text-align:center;padding-bottom:4px;
+  }
+  .month-cell{
+    border:1px solid var(--line);border-radius:8px;min-height:74px;padding:6px;cursor:pointer;background:var(--paper);
+    display:flex;flex-direction:column;
+  }
+  .month-cell.blank{ border:none;background:transparent;cursor:default; }
+  .month-cell.today{ border-color:var(--accent-deep); box-shadow:0 0 0 1px var(--accent-deep) inset; }
+  .month-cell .num{ font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft); }
+  .month-dots{ display:flex;flex-wrap:wrap;gap:3px;margin-top:auto; }
+  .month-dots .dot{ width:6px;height:6px; }
+
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* CUSTOM NEW AUX PANEL SUB-ELEMENTS WITHOUT TOUCHING CORE LAYOUT RULES */
+  .prio-badge { font-size:10px; font-weight:700; padding:1px 5px; border-radius:3px; color:#fff; text-transform:uppercase; margin-left:5px; display:inline-block; }
+  .pb-H { background: var(--prio-high); }
+  .pb-M { background: var(--prio-medium); }
+  .pb-L { background: var(--prio-low); }
+  
+  .sub-divider { margin:12px 0 6px 0; font-family:'Fraunces',serif; font-size:13px; font-weight:700; color:var(--ink-soft); border-bottom:1px dashed var(--line); padding-bottom:2px; }
 
   @media print {
-    body { background: #fff !important; background-image: none !important; padding: 0 !important; color: #000 !important; }
-    .no-print { display: none !important; }
-    .card { box-shadow: none !important; border: 1px solid #000 !important; page-break-inside: avoid; }
-    .grid { grid-template-columns: 1fr !important; }
+    body { background:#fff!important; background-image:none!important; padding:0!important; color:#000!important; }
+    .no-print { display:none!important; }
+    .panel { border:none!important; box-shadow:none!important; }
+    .tab:not(.active) { display:none!important; }
   }
 </style>
 </head>
 <body>
-
-<header>
-  <div>
-    <h1 id="todayChip">Loading Date...</h1>
-    <div style="font-size:13px; color:var(--ink-soft); margin-top:4px;">CA Inter Pro Workspace</div>
-  </div>
-  <div style="display: flex; gap: 12px; align-items: center;">
-    <div class="streak-badge" id="streakDisplay">⚡ 0 Days</div>
-    <button class="btn-accent no-print" onclick="window.print()">🖨️ Export as PDF</button>
-  </div>
-</header>
-
-<div class="card">
-  <h2>🎯 Target Exam Countdown <span id="countdownDisplay" style="color:var(--deadline);">Set Exam Date Below</span></h2>
-  <div class="cd-setup no-print">
-    <input type="date" id="examDatePicker">
-    <button onclick="setExamDate()">Save Target Date</button>
-  </div>
-</div>
-
-<div class="restore-box" id="restoreBar" style="display:none;">
-  <span>⚠️ <b>Streak Freeze Risk!</b> Aaj aapka koi task complete nahi hua hai. Aaj raat 12:00 baje se pehle 1 task complete karke streak maintain rakhein!</span>
-  <button onclick="quickRestoreStreak()" style="padding:4px 8px; font-size:11px;" class="btn-accent">Freeze/Restore</button>
-</div>
-
-<div class="grid">
-  <div>
-    <div class="card">
-      <h2>📝 Task Organizer</h2>
-      
-      <div style="display:flex; flex-direction:column; gap:10px;" class="no-print">
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="taskText" placeholder="Task details ya topics likhein..." style="flex:1;">
-          <select id="taskPriority">
-            <option value="H">🔴 High</option>
-            <option value="M">🟡 Medium</option>
-            <option value="L">🔵 Low</option>
-          </select>
-        </div>
-        
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <select id="taskSubject" style="flex:1; min-width:140px;"></select>
-          <input type="time" id="taskTime" title="Reminder Time">
-          <button class="btn-accent" onclick="addTask()">Add Task</button>
-        </div>
-      </div>
-      
-      <div id="groupedTasksContainer" style="margin-top:20px;"></div>
+<div class="app">
+  <header>
+    <div>
+      <h1>Study Planner</h1>
+      <div class="tagline">daily grind, weekly rhythm, monthly big picture</div>
     </div>
-    
-    <div class="card no-print">
-      <h2>📚 Subjects Reference</h2>
+    <!-- 1 & 2 FEATURES LINKED TO TOP METRICS ROW -->
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <div class="today-chip" id="streakContainer" style="border-color:#f59e0b; color:#b45309; font-weight:bold; cursor:pointer;" onclick="manualStreakRestore()" title="Click to manually Freeze/Restore till 12PM">⚡ 0 Days Streak</div>
+      <div class="today-chip" id="countdownContainer" style="background:#fdf2f2; color:var(--deadline);">🎯 No Exam Set</div>
+      <div class="today-chip no-print" style="cursor:pointer; background:var(--ink); color:#fff;" onclick="window.print()">🖨️ Export PDF</div>
+      <div class="today-chip" id="todayChip"></div>
+    </div>
+  </header>
+
+  <!-- Countdown Target Selector Tool Drawer Inside Core Interface -->
+  <div class="panel no-print" style="margin-bottom:15px; padding:12px 24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:13px;">
+      <span>📅 <b>Set/Update Target Exam Date:</b></span>
       <div style="display:flex; gap:8px;">
-        <input type="text" id="newSubName" placeholder="New Subject Name (e.g., Taxation, GST)">
-        <button onclick="addSubject()">Add Sub</button>
+        <input type="date" id="examTargetDate" style="border:1px solid var(--line); border-radius:6px; padding:4px 8px; font-size:12px;">
+        <button onclick="saveExamTarget()" style="border:none; background:var(--ink); color:#fff; border-radius:6px; padding:4px 12px; font-size:12px; cursor:pointer;">Save</button>
       </div>
-      <div id="subjectsList" style="margin-top:12px; display:flex; gap:6px; flex-wrap:wrap;"></div>
     </div>
   </div>
 
-  <div>
-    <div class="card">
-      <div class="planner-tabs no-print">
-        <div class="p-tab active" id="tab-daily" onclick="switchPlannerTab('daily')">Daily</div>
-        <div class="p-tab" id="tab-weekly" onclick="switchPlannerTab('weekly')">Weekly</div>
-        <div class="p-tab" id="tab-monthly" onclick="switchPlannerTab('monthly')">Monthly</div>
+  <div class="tabs">
+    <div class="tab active" data-tab="daily">Daily</div>
+    <div class="tab" data-tab="weekly">Weekly</div>
+    <div class="tab" data-tab="monthly">Monthly</div>
+  </div>
+
+  <div class="panel">
+    <div class="layout">
+      <div>
+        <!-- DAILY VIEW -->
+        <div class="view active" id="view-daily">
+          <div class="day-nav">
+            <button class="arrow" id="dayPrev">←</button>
+            <div>
+              <div class="day-title" id="dayTitle"></div>
+              <div class="day-sub" id="daySub"></div>
+            </div>
+            <button class="arrow" id="dayNext">→</button>
+            <button class="arrow" id="dayToday" style="width:auto;padding:0 10px;font-family:'Inter',sans-serif;font-size:12px;">Today</button>
+          </div>
+          
+          <!-- Subject wise Grouped Container Architecture inside list block -->
+          <div id="groupedTasksWrapper">
+            <ul class="task-list" id="dailyList"></ul>
+          </div>
+
+          <div class="add-task-row no-print">
+            <input type="text" id="dailyText" placeholder="e.g. Chapter 4 revision">
+            <input type="time" id="dailyTime">
+            <select id="dailyPriority" style="border:1px solid var(--line); border-radius:6px; padding:8px 10px;">
+              <option value="H">🔴 High</option>
+              <option value="M">🟡 Medium</option>
+              <option value="L">🔵 Low</option>
+            </select>
+            <select id="dailySubject"></select>
+            <button id="dailyAdd">Add</button>
+          </div>
+        </div>
+
+        <!-- WEEKLY VIEW -->
+        <div class="view" id="view-weekly">
+          <div class="day-nav">
+            <button class="arrow" id="weekPrev">←</button>
+            <div>
+              <div class="day-title" id="weekTitle"></div>
+              <div class="day-sub">tap a day to open it, or add straight from Daily</div>
+            </div>
+            <button class="arrow" id="weekNext">→</button>
+          </div>
+          <div class="week-grid" id="weekGrid"></div>
+        </div>
+
+        <!-- MONTHLY VIEW -->
+        <div class="view" id="view-monthly">
+          <div class="month-head">
+            <button class="arrow" id="monthPrev">←</button>
+            <div class="month-title" id="monthTitle"></div>
+            <button class="arrow" id="monthNext">→</button>
+          </div>
+          <div class="month-grid" id="monthWeekdays"></div>
+          <div class="month-grid" id="monthGrid" style="margin-top:4px;"></div>
+        </div>
       </div>
 
-      <h2>📅 <span id="plannerViewTitle">Daily</span> Strategy & Target Agenda</h2>
-      
-      <div style="display: flex; gap: 8px; margin-bottom: 15px;" class="no-print">
-        <input type="text" id="agendaInput" placeholder="Enter target/notes for this view..." style="flex: 1;">
-        <button class="btn-accent" onclick="addAgendaItem()">Add Item</button>
+      <div class="legend">
+        <h3>Subjects</h3>
+        <div id="subjectList"></div>
+        <div class="add-subject no-print">
+          <input type="text" id="newSubject" placeholder="New subject">
+          <button id="addSubjectBtn">+</button>
+        </div>
       </div>
-
-      <div class="agenda-box" id="agendaItemsContainer"></div>
     </div>
   </div>
 </div>
-
-<div id="toast"></div>
 
 <script>
-let S = JSON.parse(localStorage.getItem('ca_pro_planner_state')) || {
-  subjects: [
-    { id: 'sub_1', name: 'Income Tax' },
-    { id: 'sub_2', name: 'GST' },
-    { id: 'sub_3', name: 'Advanced Accounting' }
-  ],
-  tasks: [],
-  agenda: { daily: [], weekly: [], monthly: [] },
-  examDate: '',
-  streak: 0,
-  lastCompletedDate: ''
+const PALETTE = ['#E85D4E','#F2B705','#6F9C76','#5B8FB9','#B07AC9','#D98B4E','#4EA8A0','#C9556F'];
+let subjects = [];
+let tasks = [];
+let selectedDate = new Date();
+let weekAnchor = new Date();
+let monthAnchor = new Date();
+let ready = false;
+
+// STREAK & EXAM STORAGE ARRAYS
+let streakCount = parseInt(localStorage.getItem('study_streak_count')) || 0;
+let lastStreakDate = localStorage.getItem('study_streak_last_date') || '';
+let targetExamDateStr = localStorage.getItem('study_target_exam_date') || '';
+
+function fmtDate(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function parseDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function sameDay(a,b){ return fmtDate(a)===fmtDate(b); }
+function uid(){ return Math.random().toString(36).slice(2,10); }
+
+// RE-ROUTED CUSTOM LOCAL STORAGE FALLBACK FOR WEB ACCESSIBILITY
+const mockStorageEngine = {
+  get: async (key) => ({ value: localStorage.getItem(key) }),
+  set: async (key, val) => localStorage.setItem(key, val)
 };
+const storageBridge = window.storage || mockStorageEngine;
 
-let currentTab = 'daily';
-
-function saveState() {
-  localStorage.setItem('ca_pro_planner_state', JSON.stringify(S));
-}
-
-function init() {
-  setupNativeNotifications();
-  checkStreakValidity();
-  renderDateChips();
-  renderSubjects();
-  renderGroupedTasks();
-  renderAgenda();
-  updateCountdown();
-  setInterval(checkReminders, 30000);
-}
-
-// FEATURE 1: Persisted Countdown
-function setExamDate() {
-  const input = document.getElementById('examDatePicker').value;
-  if(!input) return alert("Kripya valid date select karein!");
-  S.examDate = input;
-  saveState();
-  updateCountdown();
-  showToast("🎯 Target Exam Date updated!");
-}
-
-function updateCountdown() {
-  if(!S.examDate) return;
-  document.getElementById('examDatePicker').value = S.examDate;
-  const target = new Date(S.examDate).setHours(0,0,0,0);
-  const now = new Date().setHours(0,0,0,0);
-  const diffDays = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
-  
-  const display = document.getElementById('countdownDisplay');
-  if(diffDays > 0) display.textContent = `(${diffDays} Days Remaining)`;
-  else if(diffDays === 0) display.textContent = `(Exam is Today! 🎉)`;
-  else display.textContent = `(Ended ${Math.abs(diffDays)} days ago)`;
-}
-
-// FEATURE 2: Snapchat Streak System
-function checkStreakValidity() {
-  const todayStr = formatDateStr(new Date());
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayStr = formatDateStr(yesterday);
-  
-  if (S.streak > 0 && S.lastCompletedDate !== todayStr && S.lastCompletedDate !== yesterdayStr) {
-    S.streak = 0;
-    saveState();
+async function loadData(){
+  try{
+    const s = await storageBridge.get('planner-subjects');
+    subjects = s && s.value ? JSON.parse(s.value) : [];
+  }catch(e){ subjects = []; }
+  if(subjects.length===0){
+    subjects = [
+      {id:uid(), name:'Maths', color:PALETTE[0]},
+      {id:uid(), name:'Physics', color:PALETTE[1]},
+      {id:uid(), name:'English', color:PALETTE[2]},
+    ];
+    await saveSubjects();
   }
-  
-  const todayTasks = S.tasks.filter(t => t.date === todayStr);
-  const completedToday = todayTasks.some(t => t.done);
-  
-  document.getElementById('restoreBar').style.display = (S.streak > 0 && !completedToday) ? 'flex' : 'none';
-  document.getElementById('streakDisplay').textContent = `⚡ ${S.streak} Days Streak`;
+  try{
+    const t = await storageBridge.get('planner-tasks');
+    tasks = t && t.value ? JSON.parse(t.value) : [];
+  }catch(e){ tasks = []; }
+  ready = true;
+}
+async function saveSubjects(){
+  try{ await storageBridge.set('planner-subjects', JSON.stringify(subjects)); }catch(e){ console.error('save subjects failed', e); }
+}
+async function saveTasks(){
+  try{ await storageBridge.set('planner-tasks', JSON.stringify(tasks)); }catch(e){ console.error('save tasks failed', e); }
 }
 
-function incrementStreakTrack() {
-  const todayStr = formatDateStr(new Date());
-  if(S.lastCompletedDate !== todayStr) {
-    S.streak++;
-    S.lastCompletedDate = todayStr;
-    saveState();
-    checkStreakValidity();
-    showToast("🔥 Streak Ongoing! Keep crushing it!");
-  }
-}
+function subjectById(id){ return subjects.find(s=>s.id===id); }
 
-function quickRestoreStreak() {
-  S.streak = S.streak === 0 ? 1 : S.streak;
-  S.lastCompletedDate = formatDateStr(new Date());
-  saveState();
-  checkStreakValidity();
-  showToast("🛡️ Streak secured safely till midnight!");
-}
-
-// FEATURE 3: Task Rules, Priorities & Subject Grouping
-function addTask() {
-  const text = document.getElementById('taskText').value.trim();
-  const priority = document.getElementById('taskPriority').value;
-  const subjectId = document.getElementById('taskSubject').value;
-  const time = document.getElementById('taskTime').value;
-  
-  if(!text) return;
-  
-  S.tasks.push({
-    id: 'task_' + Date.now(),
-    date: formatDateStr(new Date()),
-    text: text,
-    priority: priority,
-    subjectId: subjectId,
-    time: time || null,
-    done: false,
-    reminded: false
+function renderSubjectList(){
+  const el = document.getElementById('subjectList');
+  el.innerHTML = '';
+  subjects.forEach(s=>{
+    const row = document.createElement('div');
+    row.className='subject-row';
+    row.innerHTML = `<span class="dot" style="background:${s.color}"></span>
+      <input class="name-edit" value="${s.name.replace(/"/g,'&quot;')}" data-id="${s.id}">
+      <button class="del-subject" data-id="${s.id}">✕</button>`;
+    el.appendChild(row);
   });
-  
-  saveState();
-  renderGroupedTasks();
-  document.getElementById('taskText').value = '';
-  document.getElementById('taskTime').value = '';
-  showToast("📝 Task assigned under selected category.");
+  el.querySelectorAll('.name-edit').forEach(inp=>{
+    inp.addEventListener('change', async e=>{
+      const sub = subjectById(e.target.dataset.id);
+      if(sub){ sub.name = e.target.value || sub.name; await saveSubjects(); renderAll(); }
+    });
+  });
+  el.querySelectorAll('.del-subject').forEach(btn=>{
+    btn.addEventListener('click', async e=>{
+      const id = e.target.dataset.id;
+      subjects = subjects.filter(s=>s.id!==id);
+      tasks = tasks.filter(t=>t.subjectId!==id);
+      await saveSubjects(); await saveTasks(); renderAll();
+    });
+  });
+  const sel = document.getElementById('dailySubject');
+  sel.innerHTML = subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join('') || '<option value="">No subject</option>';
 }
 
-function toggleTask(id) {
-  const task = S.tasks.find(t => t.id === id);
-  if(task) {
-    task.done = !task.done;
-    if(task.done) incrementStreakTrack();
-    saveState();
-    renderGroupedTasks();
-    checkStreakValidity();
-  }
+// FEATURE 1: Persisted Countdown Rendering
+function saveExamTarget() {
+  const dVal = document.getElementById('examTargetDate').value;
+  if(!dVal) return;
+  targetExamDateStr = dVal;
+  localStorage.setItem('study_target_exam_date', dVal);
+  calculateCountdownDisplay();
 }
 
-function deleteTask(id) {
-  S.tasks = S.tasks.filter(t => t.id !== id);
-  saveState();
-  renderGroupedTasks();
-}
-
-function renderGroupedTasks() {
-  const container = document.getElementById('groupedTasksContainer');
-  container.innerHTML = '';
-  const activeDateStr = formatDateStr(new Date());
-  const dayTasks = S.tasks.filter(t => t.date === activeDateStr);
-  
-  if(dayTasks.length === 0) {
-    container.innerHTML = `<div style="color:var(--ink-soft); font-size:13px; text-align:center; padding:20px;">Is din ke liye koi task updated nahi hai.</div>`;
+function calculateCountdownDisplay() {
+  const container = document.getElementById('countdownContainer');
+  if(!targetExamDateStr) {
+    container.textContent = "🎯 No Exam Set";
     return;
   }
+  document.getElementById('examTargetDate').value = targetExamDateStr;
+  const target = new Date(targetExamDateStr).setHours(0,0,0,0);
+  const now = new Date().setHours(0,0,0,0);
+  const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
   
-  S.subjects.forEach(sub => {
+  if(diff > 0) container.textContent = `🎯 Exam: ${diff} Days Left`;
+  else if(diff === 0) container.textContent = `🎯 Exam is Today! 🎉`;
+  else container.textContent = `Exam Passed`;
+}
+
+// FEATURE 2: Snapchat Streak Logic Processing
+function evaluateStreakTracking() {
+  const todayStr = fmtDate(new Date());
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = fmtDate(yesterday);
+
+  if (streakCount > 0 && lastStreakDate !== todayStr && lastStreakDate !== yesterdayStr) {
+    streakCount = 0;
+    localStorage.setItem('study_streak_count', 0);
+  }
+  document.getElementById('streakContainer').textContent = `⚡ ${streakCount} Days Streak`;
+}
+
+function triggerStreakMilestone() {
+  const todayStr = fmtDate(new Date());
+  if(lastStreakDate !== todayStr) {
+    streakCount++;
+    lastStreakDate = todayStr;
+    localStorage.setItem('study_streak_count', streakCount);
+    localStorage.setItem('study_streak_last_date', todayStr);
+    evaluateStreakTracking();
+  }
+}
+
+function manualStreakRestore() {
+  const todayStr = fmtDate(new Date());
+  streakCount = streakCount === 0 ? 1 : streakCount;
+  lastStreakDate = todayStr;
+  localStorage.setItem('study_streak_count', streakCount);
+  localStorage.setItem('study_streak_last_date', todayStr);
+  evaluateStreakTracking();
+  alert("🛡️ Streak secured successfully till tonight 12:00 PM!");
+}
+
+// FEATURE 3: Subject-wise Grouped Rendering Engine + Reminders
+function renderDaily(){
+  const dstr = fmtDate(selectedDate);
+  document.getElementById('dayTitle').textContent = selectedDate.toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'long'});
+  document.getElementById('daySub').textContent = dstr;
+  
+  const mainWrapper = document.getElementById('groupedTasksWrapper');
+  mainWrapper.innerHTML = '';
+  
+  const dayTasks = tasks.filter(t=>t.date===dstr).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+  
+  if(dayTasks.length===0){
+    mainWrapper.innerHTML = `<ul class="task-list"><li class="empty-note">Kuch bhi plan nahi hai — neeche se task add karo.</li></ul>`;
+    return;
+  }
+
+  // Grouping operation map without touching parent nodes
+  subjects.forEach(sub => {
     const subTasks = dayTasks.filter(t => t.subjectId === sub.id);
     if(subTasks.length === 0) return;
     
-    const groupDiv = document.createElement('div');
-    groupDiv.className = 'sub-group';
-    groupDiv.innerHTML = `<div class="sub-group-title">📂 ${sub.name}</div>`;
+    const subHeader = document.createElement('div');
+    subHeader.className = 'sub-divider';
+    subHeader.textContent = `📂 ${sub.name}`;
+    mainWrapper.appendChild(subHeader);
+    
+    const ul = document.createElement('ul');
+    ul.className = 'task-list';
     
     subTasks.forEach(t => {
-      groupDiv.innerHTML += `
-        <div class="task-item ${t.done ? 'completed' : ''}">
-          <div style="display:flex; align-items:center; gap:8px; flex:1;">
-            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')">
-            <span class="badge-prio prio-${t.priority}">Cat ${t.priority}</span>
-            <span class="task-text">${t.text} ${t.time ? `🕒 <b>${t.time}</b>` : ''}</span>
-          </div>
-          <button onclick="deleteTask('${t.id}')" style="background:none; border:none; color:var(--deadline);" class="no-print">🗑️</button>
-        </div>`;
+      const li = document.createElement('li');
+      li.className = 'task'+(t.done?' done':'');
+      li.innerHTML = `<span class="check"></span>
+        <span class="tag" style="background:${sub?sub.color:'#ccc'}"></span>
+        <div style="flex:1">
+          <div class="text">${t.text} <span class="prio-badge pb-${t.priority || 'M'}">${t.priority || 'M'}</span></div>
+          ${t.time?`<div class="time">${t.time}${sub?' · '+sub.name:''}</div>`:`<div class="time">${sub?sub.name:''}</div>`}
+        </div>
+        <button class="del no-print">✕</button>`;
+        
+      li.querySelector('.check').addEventListener('click', async ()=>{
+        t.done = !t.done; 
+        if(t.done) triggerStreakMilestone();
+        await saveTasks(); renderAll();
+      });
+      li.querySelector('.del').addEventListener('click', async ()=>{
+        tasks = tasks.filter(x=>x.id!==t.id); await saveTasks(); renderAll();
+      });
+      ul.appendChild(li);
     });
-    container.appendChild(groupDiv);
+    mainWrapper.appendChild(ul);
   });
-}
 
-// THREE-COLUMN ACCORDING TO IMAGE SPECIFICATION INTERFACE
-function switchPlannerTab(tabName) {
-  currentTab = tabName;
-  document.querySelectorAll('.p-tab').forEach(el => el.classList.remove('active'));
-  document.getElementById(`tab-${tabName}`).classList.add('active');
-  document.getElementById('plannerViewTitle').textContent = tabName.charAt(0).toUpperCase() + tabName.slice(1);
-  renderAgenda();
-}
-
-function addAgendaItem() {
-  const text = document.getElementById('agendaInput').value.trim();
-  if(!text) return;
-  if(!S.agenda) S.agenda = { daily: [], weekly: [], monthly: [] };
-  if(!S.agenda[currentTab]) S.agenda[currentTab] = [];
-  
-  S.agenda[currentTab].push({ id: Date.now(), text: text });
-  saveState();
-  renderAgenda();
-  document.getElementById('agendaInput').value = '';
-}
-
-function deleteAgendaItem(id) {
-  S.agenda[currentTab] = S.agenda[currentTab].filter(item => item.id !== id);
-  saveState();
-  renderAgenda();
-}
-
-function renderAgenda() {
-  const container = document.getElementById('agendaItemsContainer');
-  container.innerHTML = '';
-  if(!S.agenda || !S.agenda[currentTab]) return;
-  
-  if(S.agenda[currentTab].length === 0) {
-    container.innerHTML = `<div style="color:var(--ink-soft); font-size:13px; padding:10px; text-align:center;">Add strategic benchmarks for your ${currentTab} tracking.</div>`;
-    return;
-  }
-  
-  S.agenda[currentTab].forEach(item => {
-    container.innerHTML += `
-      <div class="agenda-item">
-        <span style="font-weight:500;">📌 ${item.text}</span>
-        <button onclick="deleteAgendaItem(${item.id})" style="background:none; border:none; color:var(--deadline); cursor:pointer;" class="no-print">✕</button>
-      </div>`;
-  });
-}
-
-// Reminders & Setup Systems
-function setupNativeNotifications() {
-  if (Notification.permission !== "granted" && Notification.permission !== "denied") {
-    Notification.requestPermission();
+  // Fallback structural rendering for remaining global entries
+  const genericTasks = dayTasks.filter(t => !subjects.some(s => s.id === t.subjectId));
+  if(genericTasks.length > 0) {
+    const genericHeader = document.createElement('div');
+    genericHeader.className = 'sub-divider';
+    genericHeader.textContent = `📂 General Targets`;
+    mainWrapper.appendChild(genericHeader);
+    
+    const ul = document.createElement('ul');
+    ul.className = 'task-list';
+    genericTasks.forEach(t => {
+      const li = document.createElement('li');
+      li.className = 'task'+(t.done?' done':'');
+      li.innerHTML = `<span class="check"></span>
+        <span class="tag" style="background:#ccc"></span>
+        <div style="flex:1">
+          <div class="text">${t.text} <span class="prio-badge pb-${t.priority || 'M'}">${t.priority || 'M'}</span></div>
+          ${t.time?`<div class="time">${t.time}</div>`:''}
+        </div>
+        <button class="del no-print">✕</button>`;
+      li.querySelector('.check').addEventListener('click', async ()=>{
+        t.done = !t.done; if(t.done) triggerStreakMilestone(); await saveTasks(); renderAll();
+      });
+      li.querySelector('.del').addEventListener('click', async ()=>{
+        tasks = tasks.filter(x=>x.id!==t.id); await saveTasks(); renderAll();
+      });
+      ul.appendChild(li);
+    });
+    mainWrapper.appendChild(ul);
   }
 }
 
-function checkReminders() {
-  const now = new Date();
-  const currentHrsMin = now.toTimeString().split(' ')[0].substring(0,5);
-  const todayStr = formatDateStr(now);
+// System Level Tray Notification Worker Loop
+if(Notification.permission !== "granted" && Notification.permission !== "denied") {
+  Notification.requestPermission();
+}
+
+function handleTimeSystemMonitoring() {
+  const currentHrsMin = new Date().toTimeString().split(' ')[0].substring(0,5);
+  const todayStr = fmtDate(new Date());
   
-  S.tasks.forEach(t => {
-    if(!t.done && t.date === todayStr && t.time === currentHrsMin && !t.reminded) {
-      t.reminded = true;
-      saveState();
-      if (Notification.permission === "granted") {
-        new Notification("📖 Study Reminder!", { body: `Cat ${t.priority}: ${t.text}` });
+  tasks.forEach(t => {
+    if(!t.done && t.date === todayStr && t.time === currentHrsMin && !t.alerted) {
+      t.alerted = true;
+      if(Notification.permission === "granted") {
+        new Notification("📖 Study Reminder!", { body: `[Priority ${t.priority || 'M'}] Task: ${t.text}` });
       }
-      showToast(`🔔 Reminder Triggered: ${t.text}`);
     }
   });
 }
+setInterval(handleTimeSystemMonitoring, 30000);
 
-function addSubject() {
-  const name = document.getElementById('newSubName').value.trim();
+function startOfWeek(d){
+  const day = (d.getDay()+6)%7;
+  const r = new Date(d); r.setDate(d.getDate()-day); r.setHours(0,0,0,0);
+  return r;
+}
+
+function renderWeekly(){
+  const start = startOfWeek(weekAnchor);
+  const end = new Date(start); end.setDate(start.getDate()+6);
+  document.getElementById('weekTitle').textContent =
+    start.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' – '+end.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  const grid = document.getElementById('weekGrid');
+  grid.innerHTML='';
+  for(let i=0;i<7;i++){
+    const d = new Date(start); d.setDate(start.getDate()+i);
+    const dstr = fmtDate(d);
+    const col = document.createElement('div');
+    col.className = 'day-col'+(sameDay(d,new Date())?' today':'');
+    const dayTasks = tasks.filter(t=>t.date===dstr).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+    col.innerHTML = `<div class="day-col-head"><span>${d.toLocaleDateString('en-IN',{weekday:'short'})}</span><span class="num">${d.getDate()}</span></div>`;
+    if(dayTasks.length===0){
+      col.innerHTML += `<div class="mini-empty">khaali</div>`;
+    }else{
+      dayTasks.forEach(t=>{
+        const sub = subjectById(t.subjectId);
+        col.innerHTML += `<div class="mini-task${t.done?' done':''}"><span class="dot" style="background:${sub?sub.color:'#ccc'}"></span>${t.text}</div>`;
+      });
+    }
+    col.addEventListener('click', ()=>{
+      selectedDate = d;
+      switchTab('daily');
+    });
+    grid.appendChild(col);
+  }
+}
+
+function renderMonthly(){
+  const y = monthAnchor.getFullYear(), m = monthAnchor.getMonth();
+  document.getElementById('monthTitle').textContent = monthAnchor.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const wk = document.getElementById('monthWeekdays');
+  wk.innerHTML = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="weekday-label">${d}</div>`).join('');
+  const grid = document.getElementById('monthGrid');
+  grid.innerHTML='';
+  const firstOfMonth = new Date(y,m,1);
+  const startOffset = (firstOfMonth.getDay()+6)%7;
+  const daysInMonth = new Date(y,m+1,0).getDate();
+  for(let i=0;i<startOffset;i++){
+    grid.appendChild(Object.assign(document.createElement('div'),{className:'month-cell blank'}));
+  }
+  for(let day=1; day<=daysInMonth; day++){
+    const d = new Date(y,m,day);
+    const dstr = fmtDate(d);
+    const cell = document.createElement('div');
+    cell.className = 'month-cell'+(sameDay(d,new Date())?' today':'');
+    const dayTasks = tasks.filter(t=>t.date===dstr);
+    cell.innerHTML = `<div class="num">${day}</div><div class="month-dots">${
+      dayTasks.slice(0,8).map(t=>{
+        const sub = subjectById(t.subjectId);
+        return `<span class="dot" style="background:${sub?sub.color:'#ccc'};opacity:${t.done?0.35:1}"></span>`;
+      }).join('')
+    }</div>`;
+    cell.addEventListener('click', ()=>{
+      selectedDate = d;
+      switchTab('daily');
+    });
+    grid.appendChild(cell);
+  }
+}
+
+function renderAll(){
+  renderSubjectList();
+  renderDaily();
+  renderWeekly();
+  renderMonthly();
+}
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===name));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+name));
+  renderAll();
+}
+
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', ()=>switchTab(t.dataset.tab)));
+
+document.getElementById('dayPrev').addEventListener('click', ()=>{ selectedDate = new Date(selectedDate); selectedDate.setDate(selectedDate.getDate()-1); renderDaily(); });
+document.getElementById('dayNext').addEventListener('click', ()=>{ selectedDate = new Date(selectedDate); selectedDate.setDate(selectedDate.getDate()+1); renderDaily(); });
+document.getElementById('dayToday').addEventListener('click', ()=>{ selectedDate = new Date(); renderDaily(); });
+
+document.getElementById('weekPrev').addEventListener('click', ()=>{ weekAnchor = new Date(weekAnchor); weekAnchor.setDate(weekAnchor.getDate()-7); renderWeekly(); });
+document.getElementById('weekNext').addEventListener('click', ()=>{ weekAnchor = new Date(weekAnchor); weekAnchor.setDate(weekAnchor.getDate()+7); renderWeekly(); });
+
+document.getElementById('monthPrev').addEventListener('click', ()=>{ monthAnchor = new Date(monthAnchor.getFullYear(), monthAnchor.getMonth()-1, 1); renderMonthly(); });
+document.getElementById('monthNext').addEventListener('click', ()=>{ monthAnchor = new Date(monthAnchor.getFullYear(), monthAnchor.getMonth()+1, 1); renderMonthly(); });
+
+document.getElementById('dailyAdd').addEventListener('click', async ()=>{
+  const text = document.getElementById('dailyText').value.trim();
+  if(!text) return;
+  const time = document.getElementById('dailyTime').value;
+  const priority = document.getElementById('dailyPriority').value;
+  const subjectId = document.getElementById('dailySubject').value;
+  
+  tasks.push({id:uid(), date:fmtDate(selectedDate), text, time, priority, subjectId, done:false, alerted:false});
+  document.getElementById('dailyText').value='';
+  document.getElementById('dailyTime').value='';
+  await saveTasks();
+  renderAll();
+});
+document.getElementById('dailyText').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('dailyAdd').click(); });
+
+document.getElementById('addSubjectBtn').addEventListener('click', async ()=>{
+  const inp = document.getElementById('newSubject');
+  const name = inp.value.trim();
   if(!name) return;
-  S.subjects.push({ id: 'sub_' + Date.now(), name: name });
-  saveState();
-  renderSubjects();
-  document.getElementById('newSubName').value = '';
-}
+  const color = PALETTE[subjects.length % PALETTE.length];
+  subjects.push({id:uid(), name, color});
+  inp.value='';
+  await saveSubjects();
+  renderAll();
+});
+document.getElementById('newSubject').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('addSubjectBtn').click(); });
 
-function renderSubjects() {
-  const select = document.getElementById('taskSubject');
-  select.innerHTML = S.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-  document.getElementById('subjectsList').innerHTML = S.subjects.map(s => `<span style="background:var(--line); padding:4px 10px; border-radius:4px; font-size:12px; font-weight:600;">${s.name}</span>`).join('');
-}
+document.getElementById('todayChip').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
 
-function renderDateChips() {
-  document.getElementById('todayChip').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-}
-
-function formatDateStr(dateObj) {
-  return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
-}
-
-function showToast(msg) {
-  const toast = document.getElementById('toast');
-  toast.textContent = msg; toast.style.display = 'block';
-  setTimeout(() => { toast.style.display = 'none'; }, 3500);
-}
-
-window.onload = init;
+(async function init(){
+  await loadData();
+  calculateCountdownDisplay();
+  evaluateStreakTracking();
+  renderAll();
+})();
 </script>
 </body>
 </html>
